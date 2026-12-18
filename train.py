@@ -124,7 +124,7 @@ def main():
     device = resolve_device(args.device)
     if args.smoke:
         torch.set_num_threads(min(2, torch.get_num_threads()))
-        print("Offline synthetic test. Scores are not CIFAR-10 results.")
+        print("Dataset: synthetic (smoke test)")
     torch.backends.cudnn.benchmark = False
     torch.backends.cudnn.deterministic = True
     raw = images(args.data, train=True, smoke=args.smoke, download=args.download)

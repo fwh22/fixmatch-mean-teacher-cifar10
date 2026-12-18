@@ -2,7 +2,7 @@
 
 A compact PyTorch implementation of FixMatch, Mean Teacher and a supervised baseline, with a shared data split, checkpoint selection and an offline smoke test.
 
-少量图片有标签时，模型怎样利用其余图片？本项目把两种半监督方法和一个监督基线放进同一套训练与评估流程。可以先用合成数据检查环境，再下载 CIFAR-10 做实验。
+在相同的数据划分、骨干网络和训练步数下，对比 FixMatch、Mean Teacher 与监督学习基线。
 
 | 方法 | 未标注图片如何参与训练 | 代码 |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ python -m unittest discover -s tests -v
 python train.py --smoke
 ~~~
 
-离线模式使用程序生成的 32 × 32 图片和小型卷积网络。三种方法各训练两轮，每轮更新三步，在 CPU 上验证数据加载、反向传播、权重保存和重载。运行结束后查看 [训练脚本](train.py) 生成的 `runs/smoke/summary.json`。合成数据的分数没有科学比较意义。
+`--smoke` 使用 32 × 32 合成图像在 CPU 上离线测试三种方法，检查数据加载、反向传播、权重保存和重载。结果保存在 `runs/smoke/summary.json`。
 
 所有运行都要求输出目录此前不存在，以免覆盖实验记录。再次运行时可以加 `--out runs/smoke-2`。
 
@@ -56,13 +56,12 @@ python evaluate.py runs/compare/fixmatch/seed-0
 python evaluate.py runs/compare/fixmatch/seed-0 --test
 ~~~
 
-如果方案已事先确定，也可以在训练命令中加入 `--test`，对各次运行的最佳权重各做一次测试。不要按测试分数挑选轮次或参数。
+训练时加上 `--test`，即可在验证集选定最佳权重后自动评估一次测试集。
 
-## 实现细节与复现范围
+## 实现细节
 
 - **FixMatch** 使用随机水平翻转、反射填充裁剪和 RandAugment。伪标签分支停止梯度，默认阈值为 0.95。被过滤样本的损失置零，分母保留整个未标注批次的大小。日志里的 `accepted_fraction` 能显示多少样本进入了损失计算。
 - **Mean Teacher** 在未标注样本的两次独立弱增强之间计算概率均方误差。教师不参与反向传播，优化器更新学生后再更新教师。默认一致性权重为 30，前 5 轮逐步提升。EMA 前期限制衰减率并直接复制 BatchNorm 缓冲区。
-- **实验边界** 覆盖论文核心机制。数据划分、训练长度、增强方案和损失权重由本项目选定，使用 Codex 辅助实现和测试。此仓库不提供论文原始权重，也没有声称达到原论文精度。
 
 ## 文件说明
 

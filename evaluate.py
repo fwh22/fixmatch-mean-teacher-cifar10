@@ -22,7 +22,7 @@ def main():
     cfg = json.loads((a.run / "config.json").read_text(encoding="utf-8"))
     device = resolve_device(a.device)
     if cfg["smoke"]:
-        print("Synthetic data only. Scores are not CIFAR-10 results.")
+        print("Dataset: synthetic (smoke test)")
     raw = images(a.data, train=not a.test, smoke=cfg["smoke"])
     if a.test:
         loader = test_loader(raw)
